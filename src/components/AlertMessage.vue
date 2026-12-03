@@ -5,58 +5,18 @@
       v-for="(item, i) in messages" :key="i"> -->
     <div class="alert alert-dismissible shadow-sm"
       :class="[{'alert-success' : item.status == 'success'},{'alert-danger' : item.status == 'danger'},{'alert-warning' : item.status == 'warning'}]"
-      v-for="(item, i) in messages" :key="i">
+      v-for="(item, i) in messageStore.messages" :key="i">
       {{ item.message }}
-      <button type="button" class="close" @click="removeMessage(i)" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
+      <button type="button" class="btn-close" @click="messageStore.remove(i)" aria-label="Close">
       </button>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Navbar',
-  data () {
-    return {
-      messages: []
-    }
-  },
-  methods: {
-    updateMessage (message, status) {
-      const timestamp = Math.floor(new Date() / 1000)
-      this.messages.push({
-        message,
-        status,
-        timestamp
-      })
-      this.removeMessageWithTiming(timestamp)
-    },
-    removeMessage (num) {
-      this.messages.splice(num, 1)
-    },
-    removeMessageWithTiming (timestamp) {
-      const vm = this
-      setTimeout(() => {
-        vm.messages.forEach((item, i) => {
-          if (item.timestamp === timestamp) {
-            vm.messages.splice(i, 1)
-          }
-        })
-      }, 3000)
-    }
-  },
-  created () {
-    const vm = this
-    // 自定義名稱 'messsage:push'
-    // message: 傳入參數
-    // status: 樣式，預設值為 warning
-    vm.$bus.$on('message:push', (message, status = 'warning') => {
-      vm.updateMessage(message, status)
-    })
-    // vm.$bus.$emit('message:push');
-  }
-}
+<script setup>
+import { useMessageStore } from '../stores/message'
+
+const messageStore = useMessageStore()
 </script>
 
 <style scope src="../assets/css/AlertMessage.css">

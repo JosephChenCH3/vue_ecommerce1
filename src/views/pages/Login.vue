@@ -1,6 +1,6 @@
 <template>
   <div>
-    <loading :active.sync="isLoading"></loading>
+    <Loading :active="isLoading" />
     <Alert></Alert>
     <form class="form-signin" @submit.prevent="signin">
           <div class="form-label-group">
@@ -20,42 +20,36 @@
     </form>
   </div>
 </template>
-<script>
-import Alert from '@/components/AlertMessage'
+<script setup>
+import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+import Loading from 'vue-loading-overlay'
+import Alert from '../../components/AlertMessage.vue'
+import http, { APIPATH } from '../../api/http'
 
-export default {
-  components: {
-    Alert
-  },
-  data () {
-    return {
-      user:
-        {
-          username: '',
-          password: ''
-        },
-      isLoading: false
+const router = useRouter()
+
+const user = reactive({
+  username: '',
+  password: ''
+})
+const isLoading = ref(false)
+
+function signin () {
+  const api = `${APIPATH}/admin/signin`
+  // const api = 'https://vue-course-api.hexschool.io/admin/signin';
+  // 'https://vue-course-api.hexschool.io/api/joseph/products';
+  isLoading.value = true
+  http.post(api, user).then((response) => {
+    console.log(response.data)
+    if (response.data.success) {
+      isLoading.value = false
+      router.push('/admin/products')
+    } else {
+      isLoading.value = false
+      alert(response.data.error.message)
     }
-  },
-  methods: {
-    signin () {
-      const api = `${process.env.VUE_APP_APIPATH}/admin/signin`
-      // const api = 'https://vue-course-api.hexschool.io/admin/signin';
-      // 'https://vue-course-api.hexschool.io/api/joseph/products';
-      const vm = this
-      vm.isLoading = true
-      this.$http.post(api, vm.user).then((response) => {
-        console.log(response.data)
-        if (response.data.success) {
-          vm.isLoading = false
-          vm.$router.push('/admin/products')
-        } else {
-          vm.isLoading = false
-          alert(response.data.error.message)
-        }
-      })
-    }
-  }
+  })
 }
 </script>
 <style scoped src="@/assets/css/Login.css">

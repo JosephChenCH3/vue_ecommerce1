@@ -90,3 +90,23 @@
 
 - API來源
 * [六角學院](https://github.com/hexschool/vue-course-api-wiki/wiki)
+
+# Vue 3 重構（2026-12）
+
+本專案已由 Vue 2 / Vue CLI 3 重構為 Vue 3 架構：
+
+- Vue 3 + Vite 6，全部元件改用 Composition API（`<script setup>`）
+- vue-router 4（hash 模式，路由守衛保留後台登入檢查）
+- Pinia 狀態管理：`src/stores/cart.js`（localStorage 購物車，key 仍為 `Cart`）、`src/stores/message.js`（全域訊息推播）；原本的 event bus 已完全移除
+- Bootstrap 5（移除 jQuery / popper.js）、vee-validate 4、axios 1.x（`src/api/http.js`）、sass（dart-sass）
+- 環境變數改名為 Vite 格式：`VITE_APIPATH`、`VITE_CUSTOMPATH`（見 `.env*`）
+
+開發與建置：
+
+```bash
+npm install   # 重新產生 package-lock.json
+npm run dev
+npm run build # 輸出到 dist/，base 為 /vue_ecommerce1/
+```
+
+部署：push 後由 GitHub Actions（`.github/workflows/deploy.yml`）自動 build 並部署到 GitHub Pages；需在 repo 的 Settings > Pages 將 Source 設為「GitHub Actions」。

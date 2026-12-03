@@ -45,17 +45,13 @@
   </nav>
 </template>
 
-<script>
-export default {
-  data () {
-    return {
-      btnStatus: ''
-    }
-  },
-  created () {
-    this.btnStatus = this.$router.history.current.path
-  }
-}
+<script setup>
+import { ref } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+const btnStatus = ref(route.path)
 </script>
 
 <style scoped src="../assets/css/Sidebar.css">

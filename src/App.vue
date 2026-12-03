@@ -1,14 +1,14 @@
 <template>
   <div id="app">
-    <router-view/>
+    <router-view />
   </div>
 </template>
 
-<style lang="scss">
-@import "./assets/css/all.scss";
-@import "./assets/css/AllStyle";
+<style>
+@import "./assets/css/all.css";
+@import "./assets/css/AllStyle.css";
 
-html,body {
-  font-family:arial,"Microsoft JhengHei","微軟正黑體",sans-serif !important;
+html, body {
+  font-family: arial, "Microsoft JhengHei", "微軟正黑體", sans-serif !important;
 }
 </style>

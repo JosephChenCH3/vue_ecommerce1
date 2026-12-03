@@ -1,6 +1,6 @@
 <template>
   <div>
-    <loading :active.sync="isLoading"></loading>
+    <Loading :active="isLoading" />
     <div class="my-5 row justify-content-center">
       <form class="col-lg-6" @submit.once.prevent="payOrder" v-if="order.products != null">
         <table class="table">
@@ -13,13 +13,13 @@
             <tr v-for="item in order.products" :key="item.id">
               <td class="align-middle">{{ item.product.title }}</td>
               <td class="align-middle">{{ item.qty }} / 件</td>
-              <td class="align-middle text-right">{{ item.final_total | currency }}</td>
+              <td class="align-middle text-end">{{ currency(item.final_total) }}</td>
             </tr>
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="2" class="text-right">總計</td>
-              <td class="text-right">{{ order.total | currency }}</td>
+              <td colspan="2" class="text-end">總計</td>
+              <td class="text-end">{{ currency(order.total) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -55,7 +55,7 @@
           <span  class="text-primary">{{coupon.code}}</span>，即可享有折扣優惠！
         </div>
         <div class="text-center"><router-link v-if="order.is_paid" to="/">返回首頁 繼續購物</router-link></div>
-        <div class="text-right" v-if="order.is_paid === false">
+        <div class="text-end" v-if="order.is_paid === false">
           <button class="btn btn-danger" v-if="status.loading != 'orderLoading'">
             確認付款
           </button>
@@ -65,101 +65,103 @@
           </div>
         </div>
       </form>
-      <div class="h5 col-md-7 mt-5 text-left text-danger" v-if="order.products == null">訂單編號：{{orderId}}不存在</div>
-        <div class="col-md-7 text-left" v-if="order.products == null">
+      <div class="h5 col-md-7 mt-5 text-start text-danger" v-if="order.products == null">訂單編號：{{orderId}}不存在</div>
+        <div class="col-md-7 text-start" v-if="order.products == null">
           <router-link to="/">返回首頁</router-link>
         </div>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  data () {
-    return {
-      orderId: '',
-      order: {
-        user: {},
-        is_paid: ''
-      },
-      isLoading: false,
-      status: {
-        loading: ''
-      },
-      coupon: {
-        code: '',
-        percent: ''
-      },
-      coupons: [
-        { code: 'coxns', percent: 9.9 },
-        { code: 'fql5mm', percent: 9.5 },
-        { code: 'rgtofr', percent: 9.0 },
-        { code: 'z7ucfk', percent: 8.8 },
-        { code: 'dqgpmm', percent: 8.5 },
-        { code: 'zyv87', percent: 8.0 },
-        { code: 'puw3lk', percent: 9.9 },
-        { code: 'mu542', percent: 9.9 },
-        { code: '0e2ty', percent: 7.5 }
-      ]
+<script setup>
+import { ref, reactive } from 'vue'
+import { useRoute, onBeforeRouteLeave } from 'vue-router'
+import Loading from 'vue-loading-overlay'
+import http, { APIPATH, CUSTOMPATH } from '../../api/http'
+import currency from '../../utils/currency'
+import { useMessageStore } from '../../stores/message'
+
+const route = useRoute()
+const messageStore = useMessageStore()
+
+const orderId = ref('')
+const order = ref({
+  user: {},
+  is_paid: ''
+})
+const isLoading = ref(false)
+const status = reactive({
+  loading: ''
+})
+const coupon = reactive({
+  code: '',
+  percent: ''
+})
+const coupons = [
+  { code: 'coxns', percent: 9.9 },
+  { code: 'fql5mm', percent: 9.5 },
+  { code: 'rgtofr', percent: 9.0 },
+  { code: 'z7ucfk', percent: 8.8 },
+  { code: 'dqgpmm', percent: 8.5 },
+  { code: 'zyv87', percent: 8.0 },
+  { code: 'puw3lk', percent: 9.9 },
+  { code: 'mu542', percent: 9.9 },
+  { code: '0e2ty', percent: 7.5 }
+]
+
+function getOrder () {
+  const api = `${APIPATH}/api/${CUSTOMPATH}/order/${orderId.value}`
+  isLoading.value = true
+  http.get(api).then((response) => {
+    console.log('getOrder', response.data)
+    if (response.data.order != null) {
+      order.value = response.data.order
+    } else {
+      messageStore.push('此訂單編號不存在，請重新搜尋', 'danger')
     }
-  },
-  methods: {
-    getOrder () {
-      const vm = this
-      const api = `${process.env.VUE_APP_APIPATH}/api/${process.env.VUE_APP_CUSTOMPATH}/order/${vm.orderId}`
-      vm.isLoading = true
-      this.$http.get(api).then((response) => {
-        console.log('getOrder', response.data)
-        if (response.data.order != null) {
-          vm.order = response.data.order
-        } else {
-          vm.$bus.$emit('message:push', '此訂單編號不存在，請重新搜尋', 'danger')
-        }
-        vm.isLoading = false
-      })
-    },
-    payOrder () {
-      const vm = this
-      const api = `${process.env.VUE_APP_APIPATH}/api/${process.env.VUE_APP_CUSTOMPATH}/pay/${vm.orderId}`
-      vm.status.loading = 'orderLoading'
-      this.$http.post(api).then((response) => {
-        console.log('getOrder', response.data)
-        if (response.data.success) {
-          vm.order.is_paid = response.data.is_paid
-          vm.$bus.$emit('message:push', response.data.message, 'success')
-          const codei = Math.floor(Math.random() * 9)
-          this.coupon.code = this.coupons[codei].code
-          this.coupon.percent = this.coupons[codei].percent
-        } else {
-          vm.$bus.$emit('message:push', response.data.message, 'danger')
-        }
-        vm.getOrder()
-        vm.status.loading = ''
-      })
+    isLoading.value = false
+  })
+}
+
+function payOrder () {
+  const api = `${APIPATH}/api/${CUSTOMPATH}/pay/${orderId.value}`
+  status.loading = 'orderLoading'
+  http.post(api).then((response) => {
+    console.log('getOrder', response.data)
+    if (response.data.success) {
+      order.value.is_paid = response.data.is_paid
+      messageStore.push(response.data.message, 'success')
+      const codei = Math.floor(Math.random() * 9)
+      coupon.code = coupons[codei].code
+      coupon.percent = coupons[codei].percent
+    } else {
+      messageStore.push(response.data.message, 'danger')
     }
-  },
-  created () {
-    this.orderId = this.$route.params.userorderId
-    this.getOrder()
-  },
-  beforeRouteLeave (to, from, next) {
-    if (this.order.products != null) {
-      if (!this.order.is_paid) {
-        const answer = confirm(`您尚未結帳完成此筆交易，\n您的訂單編號是：${this.orderId}\n日後可利用上方導航欄之搜尋功能\n選擇搜尋訂單功能並輸入此訂單號碼\n即可取回此筆訂單並完成付款！\n謝謝您的選購！`)
-        if (answer) {
-          alert(`請記下/複製您的訂單編號：${this.orderId}`)
-          next()
-        } else {
-          next(false)
-        }
+    getOrder()
+    status.loading = ''
+  })
+}
+
+orderId.value = route.params.userorderId
+getOrder()
+
+onBeforeRouteLeave((to, from) => {
+  if (order.value.products != null) {
+    if (!order.value.is_paid) {
+      const answer = confirm(`您尚未結帳完成此筆交易，\n您的訂單編號是：${orderId.value}\n日後可利用上方導航欄之搜尋功能\n選擇搜尋訂單功能並輸入此訂單號碼\n即可取回此筆訂單並完成付款！\n謝謝您的選購！`)
+      if (answer) {
+        alert(`請記下/複製您的訂單編號：${orderId.value}`)
+        return true
       } else {
-        next()
+        return false
       }
     } else {
-      next()
+      return true
     }
+  } else {
+    return true
   }
-}
+})
 </script>
 
 <style scoped src="@/assets/css/OrderCheck.css">

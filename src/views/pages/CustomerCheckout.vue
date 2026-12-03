@@ -1,6 +1,6 @@
 <template>
     <div>
-      <loading :active.sync="isLoading"></loading>
+      <Loading :active="isLoading" />
         <div class="my-5 row justify-content-center">
             <form class="col-md-6" @submit.prevent="payOrder">
                 <table class="table">
@@ -13,13 +13,13 @@
                         <tr v-for="item in order.products" :key="item.id">
                             <td class="align-middle">{{ item.product.title }}</td>
                             <td class="align-middle">{{ item.qty }}/{{ item.product.unit }}</td>
-                            <td class="align-middle text-right">{{ item.final_total }}</td>
+                            <td class="align-middle text-end">{{ item.final_total }}</td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="2" class="text-right">總計</td>
-                            <td class="text-right">{{ order.total }}</td>
+                            <td colspan="2" class="text-end">總計</td>
+                            <td class="text-end">{{ order.total }}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -50,7 +50,7 @@
                         </tr>
                     </tbody>
                 </table>
-                <div class="text-right" v-if="order.is_paid === false">
+                <div class="text-end" v-if="order.is_paid === false">
                     <button class="btn btn-danger">
                       <i class="fas fa-spinner fa-pulse" v-if="status.loading == 'orderLoading'"></i>
                       確認付款去
@@ -61,51 +61,52 @@
     </div>
 </template>
 
-<script>
-export default {
-  data () {
-    return {
-      orderId: '',
-      order: {
-        user: {},
-        is_paid: ''
-      },
-      status: {
-        loading: ''
-      }
-    }
-  },
-  methods: {
-    getOrder () {
-      const vm = this
-      const api = `${process.env.VUE_APP_APIPATH}/api/${process.env.VUE_APP_CUSTOMPATH}/order/${vm.orderId}`
-      vm.isLoading = true
-      this.$http.get(api).then((response) => {
-        console.log('getOrder', response.data)
-        vm.isLoading = false
-        vm.order = response.data.order
-      })
-    },
-    payOrder () {
-      const vm = this
-      const api = `${process.env.VUE_APP_APIPATH}/api/${process.env.VUE_APP_CUSTOMPATH}/pay/${vm.orderId}`
-      vm.status.loading = 'orderLoading'
-      this.$http.post(api).then((response) => {
-        console.log('getOrder', response.data)
-        if (response.data.success) {
-          vm.order.is_paid = response.data.is_paid
-          vm.$bus.$emit('message:push', response.data.message, 'success')
-        } else {
-          vm.$bus.$emit('message:push', response.data.message, 'danger')
-        }
-        vm.getOrder()
-        vm.status.loading = ''
-      })
-    }
-  },
-  created () {
-    this.orderId = this.$route.params.orderId
-    this.getOrder()
-  }
+<script setup>
+import { ref, reactive } from 'vue'
+import { useRoute } from 'vue-router'
+import Loading from 'vue-loading-overlay'
+import http, { APIPATH, CUSTOMPATH } from '../../api/http'
+import { useMessageStore } from '../../stores/message'
+
+const messageStore = useMessageStore()
+const route = useRoute()
+
+const orderId = ref('')
+const order = ref({
+  user: {},
+  is_paid: ''
+})
+const isLoading = ref(false)
+const status = reactive({
+  loading: ''
+})
+
+function getOrder () {
+  const api = `${APIPATH}/api/${CUSTOMPATH}/order/${orderId.value}`
+  isLoading.value = true
+  http.get(api).then((response) => {
+    console.log('getOrder', response.data)
+    isLoading.value = false
+    order.value = response.data.order
+  })
 }
+
+function payOrder () {
+  const api = `${APIPATH}/api/${CUSTOMPATH}/pay/${orderId.value}`
+  status.loading = 'orderLoading'
+  http.post(api).then((response) => {
+    console.log('getOrder', response.data)
+    if (response.data.success) {
+      order.value.is_paid = response.data.is_paid
+      messageStore.push(response.data.message, 'success')
+    } else {
+      messageStore.push(response.data.message, 'danger')
+    }
+    getOrder()
+    status.loading = ''
+  })
+}
+
+orderId.value = route.params.orderId
+getOrder()
 </script>

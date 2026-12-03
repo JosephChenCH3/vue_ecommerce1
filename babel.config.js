@@ -1,5 +1,2 @@
-module.exports = {
-  presets: [
-    '@vue/app'
-  ]
-}
+// Deprecated: Vite/esbuild handles transpilation; kept harmless, see vue.config.js note.
+module.exports = {}

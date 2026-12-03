@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="row mt-4">
-      <div class="col-md-10 mr-auto ml-auto indexCard">
+      <div class="col-md-10 me-auto ms-auto indexCard">
         <div class="card my-3 py-5 px-5">
           <p>歡迎您使用lativ購物平台</p>
           <p>本購物平台本公司所經營之電子商務平台，並依據本平台使用條款及其他相關規範或公告提供您相關服務。您第一次購物前，請詳細閱讀並同意本平台使用條款後，再行填寫您的基本資料以完成購物流程。您完成前述購物流程，即表示您已經閱讀、瞭解並同意接受本平台使用條款之全部內容與約定，如不同意本平台使用條款之全部或部分者，請勿填寫基本資料及完成後續購物流程。</p>
@@ -73,4 +73,5 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
+</script>

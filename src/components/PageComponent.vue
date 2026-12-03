@@ -27,19 +27,17 @@
     </ul>
   </nav>
 </template>
-<script>
-export default {
-  props: ['content'],
-  data () {
-    return {
-      // counter: this.content
-    }
-  },
-  methods: {
-    getProducts (item) {
-      this.$emit('getPagenationOut', item)
-    }
+<script setup>
+defineProps({
+  content: {
+    type: Object,
+    default: undefined
   }
-}
+})
 
+const emit = defineEmits(['getPagenationOut'])
+
+function getProducts (item) {
+  emit('getPagenationOut', item)
+}
 </script>

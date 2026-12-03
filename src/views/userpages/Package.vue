@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="row mt-4">
-      <div class="col-md-10 mr-auto ml-auto indexCard">
+      <div class="col-md-10 me-auto ms-auto indexCard">
         <div class="card my-3 py-5 px-5">
           <h4 class="text-center">運送方式</h4>
           <h6>Q1.可選擇的配送方式有那些？</h6>
@@ -34,4 +34,5 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
+</script>

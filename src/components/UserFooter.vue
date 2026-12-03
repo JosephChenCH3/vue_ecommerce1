@@ -18,27 +18,7 @@
   </div>
 </template>
 
-<script>
-
-export default {
-  data () {
-    return {
-
-    }
-  },
-  methods: {
-    // clicker() {
-    //     $(function(){
-    //         $("#FB").click(function(){
-    //             window.open('http://www.facebook.com/share.php?u='.concat(encodeURIComponent(location.href)))
-    //         })
-    //     })
-    // }
-  },
-  created () {
-
-  }
-}
+<script setup>
 </script>
 
 <style scoped src="../assets/css/UserFooter.css">

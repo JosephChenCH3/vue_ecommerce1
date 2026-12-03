@@ -1,5 +1,2 @@
-@import "~bootstrap/scss/functions";
-@import "../helpers/_variables";
-@import "~bootstrap/scss/bootstrap";
-
-@import "./dashboard"
+// Legacy entry point kept harmless: Bootstrap 5 CSS is imported in
+// src/main.js and the dashboard styles live in src/assets/css/all.css.

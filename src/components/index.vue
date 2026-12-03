@@ -8,10 +8,10 @@
           <!-- <router-view :key="$route.path"></router-view> -->
           <router-view></router-view>
         </div>
-        <div class="top mousePointer" @click="goToTop">
+        <div class="top mousePointer" :class="{'top_show': isScrolled}" @click="goToTop">
           <img width="31" height="49" src="@/assets/icon_top.png" alt=""/>
         </div>
-        <div class="coupon mousePointer btn_shake" @click="openCouponModal">
+        <div class="coupon mousePointer btn_shake" :class="{'top_show': isScrolled}" @click="openCouponModal">
           <img width="100" height="100" src="@/assets/Coupon-High-Quality-PNG.png" alt=""/>
         </div>
       </div>
@@ -22,56 +22,48 @@
     </div>
 </template>
 
-<script>
-import $ from 'jquery' // Import js file
-import UserNavbar from './UserNavbar'
-import UserFooter from './UserFooter'
-import Alert from './AlertMessage'
-import CouponModal from './CouponModal'
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import UserNavbar from './UserNavbar.vue'
+import UserFooter from './UserFooter.vue'
+import Alert from './AlertMessage.vue'
+import CouponModal from './CouponModal.vue'
+import { showModal } from '../utils/modal'
 
-export default {
-  components: {
-    UserNavbar,
-    UserFooter,
-    CouponModal,
-    Alert
-  },
-  data () {
-    return {
-      Height: 0
-    }
-  },
-  methods: {
-    goToTop () {
-      // window.scrollTo(0,0);
-      $('html, body').animate({ scrollTop: 0 }, 400)
-    },
-    openCouponModal () {
-      $('#promoModal').modal('show')
-    }
-  },
-  created () {
+const Height = ref(0)
+const isScrolled = ref(false)
 
-  },
-  mounted () {
-    $(window).bind('scroll resize', function () {
-      var vm = $(this)
-      var vmTop = vm.scrollTop()
-      if (vmTop > 150) {
-        $('.top').addClass('top_show')
-        $('.coupon').addClass('top_show')
-      } else {
-        $('.top').removeClass('top_show')
-        $('.coupon').removeClass('top_show')
-      }
-    }).scroll()
-    // $('.carousel').carousel();
-    // 动态设置内容高度 让footer始终居底   header+footer的高度是190
-    this.Height = document.documentElement.clientHeight - 300
-    // 监听浏览器窗口变化
-    window.onresize = () => { this.Height = document.documentElement.clientHeight - 300 }
-  }
+function goToTop () {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
+function openCouponModal () {
+  showModal('promoModal')
+}
+
+function handleScroll () {
+  isScrolled.value = window.scrollY > 150
+}
+
+function handleResize () {
+  Height.value = document.documentElement.clientHeight - 300
+}
+
+onMounted(() => {
+  handleScroll()
+  window.addEventListener('scroll', handleScroll)
+  window.addEventListener('resize', handleScroll)
+  // 动态设置内容高度 让footer始终居底   header+footer的高度是190
+  handleResize()
+  // 监听浏览器窗口变化
+  window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleScroll)
+  window.removeEventListener('resize', handleResize)
+})
 </script>
 
 <style scoped src="../assets/css/index.css">

@@ -1,37 +1,19 @@
-import Vue from 'vue'
-import Router from 'vue-router'
-import Dashboard from '@/components/Dashboard'
-// import Login from '@/components/pages/Login'
-// import Products from '@/components/pages/Products'
-// import OrderList from '@/components/pages/OrderList'
-// import CouponList from '@/components/pages/CouponList'
-// import Customerorder from '@/components/pages/Customerorder'
-// import CustomerCheckout from '@/components/pages/CustomerCheckout'
+import { createRouter, createWebHashHistory } from 'vue-router'
+import http, { APIPATH } from './api/http'
+import Dashboard from '@/components/Dashboard.vue'
+import Index from '@/components/index.vue'
 
-import Index from '@/components/index'
-// import Main from '@/components/userpages/Main'
-// import Category from '@/components/userpages/ProductCategory'
-// import ProductDetail from '@/components/userpages/ProductDetail'
-// import Order from '@/components/userpages/Order'
-// import OrderCheck from '@/components/userpages/OrderCheck'
-
-// import Terms from '@/components/userpages/Terms'
-// import Policy from '@/components/userpages/Policy'
-// import Disclaimer from '@/components/userpages/Disclaimer'
-// import Package from '@/components/userpages/Package'
-
-Vue.use(Router)
-
-export default new Router({
+const router = createRouter({
+  history: createWebHashHistory(),
   routes: [
     {
-      path: '*',
+      path: '/:pathMatch(.*)*',
       redirect: '/'
     },
     {
       path: '/login',
       name: 'Login',
-      component: () => import('@/views/pages/Login')
+      component: () => import('@/views/pages/Login.vue')
     },
     {
       path: '/admin',
@@ -41,37 +23,37 @@ export default new Router({
         {
           path: 'products',
           name: 'Products',
-          component: () => import('@/views/pages/Products'),
+          component: () => import('@/views/pages/Products.vue'),
           meta: { requiresAuth: true }
         },
         {
           path: 'order-list',
           name: 'OrderList',
-          component: () => import('@/views/pages/OrderList'),
+          component: () => import('@/views/pages/OrderList.vue'),
           meta: { requiresAuth: true }
         },
         {
           path: 'coupon-List',
           name: 'CouponList',
-          component: () => import('@/views/pages/CouponList'),
+          component: () => import('@/views/pages/CouponList.vue'),
           meta: { requiresAuth: true }
         }
       ]
     },
     {
       path: '/user-simulation',
-      name: 'Dashboard',
+      name: 'DashboardSimulation',
       component: Dashboard,
       children: [
         {
           path: 'customer-order',
           name: 'Customerorder',
-          component: () => import('@/views/pages/Customerorder')
+          component: () => import('@/views/pages/Customerorder.vue')
         },
         {
           path: 'customer-checkout/:orderId',
           name: 'CustomerCheckout',
-          component: () => import('@/views/pages/CustomerCheckout')
+          component: () => import('@/views/pages/CustomerCheckout.vue')
         }
       ]
     },
@@ -81,82 +63,79 @@ export default new Router({
       component: Index,
       children: [
         {
-          path: '/',
+          path: '',
           name: 'Main',
-          component: () => import('@/views/userpages/Main')
+          component: () => import('@/views/userpages/Main.vue')
         },
         {
           path: 'category/:productCategory',
           name: 'Category',
-          component: () => import('@/views/userpages/ProductCategory')
+          component: () => import('@/views/userpages/ProductCategory.vue')
         },
-        // {
-        //   path: 'category/:productCategory/:seriesName',
-        //   name: 'Series',
-        //   component: () => import('@/views/userpages/ProductCategory'),
-        // },
         {
           path: 'search/:searchStr',
           name: 'Search',
-          component: () => import('@/views/userpages/ProductCategory')
+          component: () => import('@/views/userpages/ProductCategory.vue')
         },
         {
           path: 'product-detail/:productId',
           name: 'ProductDetail',
-          component: () => import('@/views/userpages/ProductDetail')
+          component: () => import('@/views/userpages/ProductDetail.vue')
         },
         {
           path: 'order/:cartId',
           name: 'Order',
-          component: () => import('@/views/userpages/Order')
+          component: () => import('@/views/userpages/Order.vue')
         },
         {
           path: 'order-check/:userorderId',
           name: 'OrderCheck',
-          component: () => import('@/views/userpages/OrderCheck')
+          component: () => import('@/views/userpages/OrderCheck.vue')
         },
-        // {
-        //   path: 'user-order-list/:userorderlistId',
-        //   name: 'UserOrderList',
-        //   component: UserOrderList,
-        // },
         {
           path: 'page/terms',
           name: 'Terms',
-          component: () => import('@/views/userpages/Terms')
+          component: () => import('@/views/userpages/Terms.vue')
         },
         {
           path: 'page/policy',
           name: 'Policy',
-          component: () => import('@/views/userpages/Policy')
+          component: () => import('@/views/userpages/Policy.vue')
         },
         {
           path: 'page/disclaimer',
           name: 'Disclaimer',
-          component: () => import('@/views/userpages/Disclaimer')
+          component: () => import('@/views/userpages/Disclaimer.vue')
         },
         {
           path: 'page/package',
           name: 'Package',
-          component: () => import('@/views/userpages/Package')
+          component: () => import('@/views/userpages/Package.vue')
         }
       ]
     }
-    // {
-    //   path: '/about',
-    //   name: 'about',
-    //   // route level code-splitting
-    //   // this generates a separate chunk (about.[hash].js) for this route
-    //   // which is lazy-loaded when the route is visited.
-    //   component: () => import(/* webpackChunkName: "about" */ './views/About.vue')
-    // }
   ],
   scrollBehavior (to, from, savedPosition) {
-  // return 期望滚动到哪个的位置
     if (savedPosition) {
       return savedPosition
-    } else {
-      return { x: 0, y: 0 }
     }
+    return { top: 0, left: 0 }
   }
 })
+
+router.beforeEach(async (to) => {
+  if (to.meta.requiresAuth) {
+    const api = `${APIPATH}/api/user/check`
+    try {
+      const response = await http.post(api)
+      if (!response.data.success) {
+        return { path: '/login' }
+      }
+    } catch {
+      return { path: '/login' }
+    }
+  }
+  return true
+})
+
+export default router

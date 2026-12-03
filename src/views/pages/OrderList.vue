@@ -1,6 +1,6 @@
 <template>
   <div>
-    <loading :active.sync="isLoading"></loading>
+    <Loading :active="isLoading" />
       <table class="table mt4">
         <thead>
           <td width="130" class="text-center">時間 / 時間</td>
@@ -23,7 +23,7 @@
                 {{ itempd.product.title }} / {{ itempd.qty }} 件
               </div>
             </td>
-            <td class="align-middle">{{ item.total | currency }}元</td>
+            <td class="align-middle">{{ currency(item.total) }}元</td>
             <td v-if="item.is_paid" class="text-success align-middle text-center">已付款</td>
             <td v-else class="text-warning align-middle text-center">未付款</td>
             <td v-if="item.is_process" class="text-success align-middle text-center">已處理寄送</td>
@@ -45,8 +45,7 @@
               <h5 class="modal-title" id="exampleModalLabel">
                 <span>訂單資訊</span>
               </h5>
-              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
               </button>
             </div>
             <div class="modal-body">
@@ -55,12 +54,12 @@
               <div>訂單日期：{{ (new Date(editOrderList.create_at * 1000)).toLocaleDateString('zh-TW') }}
                 {{ (new Date(editOrderList.create_at * 1000)).toLocaleTimeString('zh-TW') }}
               </div>
-              <div>金   額：{{ editOrderList.total | currency}} 元</div>
+              <div>金   額：{{ currency(editOrderList.total) }} 元</div>
               <div class="row col-12  align-middle">
                 <div class="align-middle" style="line-height: 24px">處理狀態：</div>
-                <div class="custom-control custom-switch">
-                  <input class="custom-control-input align-middle" type="checkbox" id="is_process" :true-value="true" :false-value="false" v-model="editOrderList.is_process">
-                  <label class="custom-control-label" for="is_process"></label>
+                <div class="form-check form-switch">
+                  <input class="form-check-input align-middle" type="checkbox" id="is_process" :true-value="true" :false-value="false" v-model="editOrderList.is_process">
+                  <label class="form-check-label" for="is_process"></label>
                 </div>
               </div>
               <hr>
@@ -91,23 +90,23 @@
                 付款日期：{{ (new Date(editOrderList.paid_date * 1000)).toLocaleDateString('zh-TW') }}
                         {{ (new Date(editOrderList.paid_date * 1000)).toLocaleTimeString('zh-TW') }}
               </div>
-              <div class="custom-control custom-radio custom-control-inline">
-                <input type="radio" class="custom-control-input" id="radio1" v-model="editOrderList.user.payment_method" value="刷卡">
-                <label class="custom-control-label align-middle" for="radio1">刷卡</label>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input" id="radio1" v-model="editOrderList.user.payment_method" value="刷卡">
+                <label class="form-check-label align-middle" for="radio1">刷卡</label>
               </div>
-              <div class="custom-control custom-radio custom-control-inline">
-                <input type="radio" class="custom-control-input" id="radio2" v-model="editOrderList.user.payment_method" value="超商取貨">
-                <label class="custom-control-label align-middle" for="radio2">超商取貨</label>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input" id="radio2" v-model="editOrderList.user.payment_method" value="超商取貨">
+                <label class="form-check-label align-middle" for="radio2">超商取貨</label>
               </div>
-              <div class="custom-control custom-radio custom-control-inline">
-                <input type="radio" class="custom-control-input" id="radio3" v-model="editOrderList.user.payment_method" value="貨到付款">
-                <label class="custom-control-label align-middle" for="radio3">貨到付款</label>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input" id="radio3" v-model="editOrderList.user.payment_method" value="貨到付款">
+                <label class="form-check-label align-middle" for="radio3">貨到付款</label>
               </div>
               <div class="row col-12  align-middle">
                 <div class="align-middle" style="line-height: 24px">變更付款狀態：</div>
-                <div class="custom-control custom-switch">
-                  <input class="custom-control-input align-middle" type="checkbox" id="is_paid" :true-value="true" :false-value="false" v-model="editOrderList.is_paid" @change="changePaid">
-                  <label class="custom-control-label" for="is_paid"></label>
+                <div class="form-check form-switch">
+                  <input class="form-check-input align-middle" type="checkbox" id="is_paid" :true-value="true" :false-value="false" v-model="editOrderList.is_paid" @change="changePaid">
+                  <label class="form-check-label" for="is_paid"></label>
                 </div>
               </div>
               <hr>
@@ -118,7 +117,7 @@
               <div>{{ editOrderList.user.tel }}</div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" @click.prevent="resetPaidStatus">取消</button>
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" @click.prevent="resetPaidStatus">取消</button>
               <button type="button" class="btn btn-primary" @click.prevent="updateOrderList">確認</button>
             </div>
           </div>
@@ -127,98 +126,92 @@
   </div>
 </template>
 
-<script>
-import $ from 'jquery' // Import js file
-import Pagecomponent from '@/components/PageComponent'
+<script setup>
+import { ref, reactive } from 'vue'
+import Loading from 'vue-loading-overlay'
+import Pagecomponent from '../../components/PageComponent.vue'
+import http, { APIPATH, CUSTOMPATH } from '../../api/http'
+import currency from '../../utils/currency'
+import { showModal, hideModal } from '../../utils/modal'
 
-export default {
-  components: {
-    Pagecomponent
-  },
-  data () {
-    return {
-      orderList: [],
-      pagenation: {},
-      isLoading: false,
-      editOrderList: {
-        create_at: '',
-        is_paid: '',
-        is_process: '',
-        message: '',
-        payment_method: '',
-        paid_date: '',
-        products: [],
-        total: '',
-        user: {
-          address: '',
-          email: '',
-          name: '',
-          tel: ''
-        }
-      },
-      status: {
-        loading: ''
-      },
-      checkPaidDate: '',
-      paidStatus: false
+const orderList = ref([])
+const pagenation = ref({})
+const isLoading = ref(false)
+const editOrderList = ref({
+  create_at: '',
+  is_paid: '',
+  is_process: '',
+  message: '',
+  payment_method: '',
+  paid_date: '',
+  products: [],
+  total: '',
+  user: {
+    address: '',
+    email: '',
+    name: '',
+    tel: ''
+  }
+})
+const status = reactive({
+  loading: ''
+})
+const checkPaidDate = ref('')
+const paidStatus = ref(false)
+
+function getOrderList (page = 1) {
+  const api = `${APIPATH}/api/${CUSTOMPATH}/admin/orders?page=${page}`
+  isLoading.value = true
+  http.get(api).then((response) => {
+    console.log(response.data)
+    isLoading.value = false
+    orderList.value = response.data.orders
+    pagenation.value = response.data.pagination
+  })
+}
+
+function openOrderListModal (item) {
+  status.loading = 'orderListLoading'
+  const array = orderList.value.filter(function (element) {
+    if (item.id === element.id) {
+      return element
     }
-  },
-  methods: {
-    getOrderList (page = 1) {
-      const api = `${process.env.VUE_APP_APIPATH}/api/${process.env.VUE_APP_CUSTOMPATH}/admin/orders?page=${page}`
-      const vm = this
-      vm.isLoading = true
-      this.$http.get(api).then((response) => {
-        console.log(response.data)
-        vm.isLoading = false
-        vm.orderList = response.data.orders
-        vm.pagenation = response.data.pagination
-      })
-    },
-    openOrderListModal (item) {
-      this.status.loading = 'orderListLoading'
-      const array = this.orderList.filter(function (element) {
-        if (item.id === element.id) {
-          return element
-        }
-      })
-      this.editOrderList = array[0]
-      console.log('openOrderList', this.editOrderList)
-      this.checkPaidDate = this.editOrderList.paid_date
-      this.status.loading = ''
-      $('#orderListModal').modal('show')
-    },
-    changePaid () {
-      this.paidStatus = !this.paidStatus
-      console.log(this.paidStatus)
-      if (this.paidStatus) {
-        if (!this.editOrderList.is_paid) {
-          this.editOrderList.paid_date = ''
-        } else {
-          this.editOrderList.paid_date = Date.parse(new Date()) / 1000
-        }
-      } else {
-        this.editOrderList.paid_date = this.checkPaidDate
-      }
-    },
-    resetPaidStatus () {
-      this.paidStatus = false
-      this.getOrderList(this.pagenation.current_page)
-    },
-    updateOrderList () {
-      const id = this.editOrderList.id
-      const api = `${process.env.VUE_APP_APIPATH}/api/${process.env.VUE_APP_CUSTOMPATH}/admin/order/${id}`
-      const vm = this
-      this.$http.put(api, { data: vm.editOrderList }).then((response) => {
-        console.log('updateOrderList', response.data)
-        $('#orderListModal').modal('hide')
-        this.getOrderList(vm.pagenation.current_page)
-      })
+  })
+  editOrderList.value = array[0]
+  console.log('openOrderList', editOrderList.value)
+  checkPaidDate.value = editOrderList.value.paid_date
+  status.loading = ''
+  showModal('orderListModal')
+}
+
+function changePaid () {
+  paidStatus.value = !paidStatus.value
+  console.log(paidStatus.value)
+  if (paidStatus.value) {
+    if (!editOrderList.value.is_paid) {
+      editOrderList.value.paid_date = ''
+    } else {
+      editOrderList.value.paid_date = Date.parse(new Date()) / 1000
     }
-  },
-  created () {
-    this.getOrderList()
+  } else {
+    editOrderList.value.paid_date = checkPaidDate.value
   }
 }
 
+function resetPaidStatus () {
+  paidStatus.value = false
+  getOrderList(pagenation.value.current_page)
+}
+
+function updateOrderList () {
+  const id = editOrderList.value.id
+  const api = `${APIPATH}/api/${CUSTOMPATH}/admin/order/${id}`
+  http.put(api, { data: editOrderList.value }).then((response) => {
+    console.log('updateOrderList', response.data)
+    hideModal('orderListModal')
+    getOrderList(pagenation.value.current_page)
+  })
+}
+
+getOrderList()
 </script>

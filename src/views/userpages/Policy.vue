@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="row mt-4">
-      <div class="col-md-10 mr-auto ml-auto indexCard">
+      <div class="col-md-10 me-auto ms-auto indexCard">
         <div class="card my-3 py-5 px-5">
           <h4 class="text-center">隱私政策</h4>
           <hr>
@@ -46,3 +46,6 @@
     </div>
   </div>
 </template>
+
+<script setup>
+</script>
